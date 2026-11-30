@@ -2,13 +2,14 @@
 
 Thank you for your interest in contributing to Twinpack! We welcome contributions of all kinds—whether they are bug reports, 
 new features, documentation improvements, unit tests or system tests. To maintain a high quality of contributions and streamline 
-the development process, we as maintainers follow a specific workflow. Please read through the following guidelines before getting started. Note that we are not strict regarding this flow, every contribution is welcome, wheather this guideline is followed or not by the contributor.
+the development process, we as maintainers follow a specific workflow. Please read through the following guidelines before getting started. Note that we are not strict regarding this flow, every contribution is welcome, wheather this guideline is followed or not by the contributor. The one exception is the [contributor licence agreement](#licence-and-contributor-agreement), which is required.
 The main purpose of this page is so that you understand how we, as the maintainers of this project, develop this project.
 
 ---
 
 ## Table of Contents
 1. [Getting Started](#getting-started)
+1. [Licence and contributor agreement](#licence-and-contributor-agreement)
 1. [Branching Strategy](#branching-strategy)
 1. [Conventional Commits](#conventional-commits)
 1. [Pull Request Process](#pull-request-process)
@@ -27,6 +28,15 @@ The main purpose of this page is so that you understand how we, as the maintaine
    ```
 3. Install dependencies according to the project's README.
 4. Create a new branch to work on a specific feature or bugfix (see Branching Strategy).
+
+
+## Licence and contributor agreement
+
+Twinpack is licensed under GPL-3.0.
+Zeugwerk GmbH holds the copyright and also uses this code in its own products.
+So that it can keep doing that, we merge contributions from outside Zeugwerk only after the contributor has signed
+the Zeugwerk contributor licence agreement (CLA). A maintainer links the CLA in your pull request.
+Pull requests without a signed CLA stay open but are not merged.
 
 
 ## Branching Strategy
