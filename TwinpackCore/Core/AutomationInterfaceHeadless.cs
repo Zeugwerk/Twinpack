@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
 using Twinpack.Configuration;
+using Twinpack.Engineering.Packages;
 using Twinpack.Models;
 using Twinpack.Protocol.Api;
 
@@ -37,7 +38,7 @@ namespace Twinpack.Core
         /// A headless interface that installs libraries with <paramref name="installer"/>. Without one it only
         /// edits files, as the <see cref="AutomationInterfaceHeadless(Config)"/> constructor does.
         /// </summary>
-        internal AutomationInterfaceHeadless(Config config, IPackageInstaller installer) : this(config)
+        public AutomationInterfaceHeadless(Config config, IPackageInstaller installer) : this(config)
         {
             _installer = installer;
         }

@@ -87,6 +87,7 @@
     <Compile Include="SetPackageVersionInterfaceTest.cs" />
     <Compile Include="CanInstallPackagesTest.cs" />
     <Compile Include="InstallOptInTest.cs" />
+    <Compile Include="EngineeringContractsTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
