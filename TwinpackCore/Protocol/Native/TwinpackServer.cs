@@ -691,6 +691,18 @@ namespace Twinpack.Protocol
                     string licenseTmcBinary = (string.IsNullOrEmpty(metadata?.LicenseTmcFile) || !File.Exists(metadata.LicenseTmcFile)) ? null : Convert.ToBase64String(File.ReadAllBytes(metadata.LicenseTmcFile));
                     string iconBinary = (string.IsNullOrEmpty(metadata?.IconFile) || !File.Exists(metadata.IconFile)) ? null : Convert.ToBase64String(File.ReadAllBytes(metadata.IconFile));
 
+                    // The server keeps no `when` for a dependency, so a package only lists the dependencies whose
+                    // `when` matches the target it is pushed for: a TC3.1.4024 package must not depend on a package
+                    // that is only used from TC3.1.4026 on. An unpinned target such as TC3.1 matches no `when`.
+                    var dependencies = new List<ConfigPlcPackage>();
+                    foreach (var dependency in plc.Packages ?? Enumerable.Empty<ConfigPlcPackage>())
+                    {
+                        if (ConfigWhen.AppliesToBuild(dependency.When, target))
+                            dependencies.Add(dependency);
+                        else
+                            _logger.Info("[upload] {0}: dependency {1} left out, its when.target does not match {2}", plc.Name, dependency.Name, target);
+                    }
+
                     var packageVersion = new PackageVersionPostRequest()
                     {
                         Name = plc.Name,
@@ -713,7 +725,7 @@ namespace Twinpack.Protocol
                         LicenseBinary = licenseBinary,
                         LicenseTmcBinary = licenseTmcBinary,
                         Binary = binary,
-                        Dependencies = plc.Packages?.Select(x => new PackageVersionDependency
+                        Dependencies = dependencies.Select(x => new PackageVersionDependency
                         {
                             DistributorName = x.DistributorName,
                             Name = x.Name,

@@ -63,6 +63,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AddPlcLibraryOptionsTest.cs" />
+    <Compile Include="TwinpackServerPushTest.cs" />
     <Compile Include="DownloadCommandTest.cs" />
     <Compile Include="SourceRepositoriesCommandTest.cs" />
     <Compile Include="LibraryInstallPlanTest.cs" />
