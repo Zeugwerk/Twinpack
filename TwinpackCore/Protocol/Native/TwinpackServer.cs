@@ -465,11 +465,12 @@ namespace Twinpack.Protocol
             return result;
         }
 
-        public async Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, CancellationToken cancellationToken = default)
+        public async Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, string branch = null, CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, new Uri(Url + $"/package" +
                 $"?distributor-name={HttpUtility.UrlEncode(distributorName)}" +
-                $"&name={HttpUtility.UrlEncode(packageName)}"));
+                $"&name={HttpUtility.UrlEncode(packageName)}" +
+                (string.IsNullOrEmpty(branch) ? "" : $"&branch={HttpUtility.UrlEncode(branch)}")));
 
             _logger.Trace($"{request.Method.Method}: {request.RequestUri}");
 

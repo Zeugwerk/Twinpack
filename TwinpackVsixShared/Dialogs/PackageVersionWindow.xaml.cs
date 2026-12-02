@@ -166,7 +166,7 @@ namespace Twinpack.Dialogs
                 if (_plcConfig != null)
                 {
                     if(!string.IsNullOrEmpty(UserInfo?.DistributorName) && !string.IsNullOrEmpty(_plcConfig?.Name))
-                        _package = await _twinpackServer.GetPackageAsync(UserInfo?.DistributorName, _plcConfig.Name, Token);
+                        _package = await _twinpackServer.GetPackageAsync(UserInfo?.DistributorName, _plcConfig.Name, cancellationToken: Token);
 
                     if(_package.PackageId == null)
                     {      
@@ -190,7 +190,7 @@ namespace Twinpack.Dialogs
                 }
 
                 if (_plcConfig == null && _package.PackageId != null)
-                    _package = await _twinpackServer.GetPackageAsync(_package.DistributorName, _package.Name, Token);
+                    _package = await _twinpackServer.GetPackageAsync(_package.DistributorName, _package.Name, cancellationToken: Token);
 
                 Branches = _package.PackageId != null ? _package.Branches : new List<string> { "main" };
 

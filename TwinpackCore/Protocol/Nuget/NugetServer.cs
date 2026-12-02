@@ -689,7 +689,8 @@ namespace Twinpack.Protocol
             return packageVersion;
         }
 
-        public async Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, CancellationToken cancellationToken = default)
+        // NuGet feeds only have main, TC3.1 and Release, so the branch changes nothing.
+        public async Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, string branch = null, CancellationToken cancellationToken = default)
         {
             if (_sourceRepository == null)
                 return new PackageGetResponse();

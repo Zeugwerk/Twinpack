@@ -90,7 +90,7 @@ namespace TwinpackTests
         }
 
 #pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
-        public async Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, CancellationToken cancellationToken = default)
+        public async Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, string branch = null, CancellationToken cancellationToken = default)
 #pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
         {
             return PackageVersionItems
