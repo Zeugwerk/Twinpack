@@ -1213,7 +1213,8 @@ namespace Twinpack.Dialogs
                     await _twinpack.FetchPackageAsync(_selectedItem, cancellationToken: token);
                 }
 
-                if (plcVersion.IsWildcard && _selectedItem.PackageVersion != null)
+                // A branch/target/configuration without versions selects nothing.
+                if (plcVersion?.IsWildcard == true && _selectedItem.PackageVersion != null)
                     _selectedItem.Config.Version = null;
 
                 IsNewReference = _selectedItem.PackageVersion?.Name == null ||
