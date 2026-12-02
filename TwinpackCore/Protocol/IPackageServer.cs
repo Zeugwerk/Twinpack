@@ -27,7 +27,10 @@ namespace Twinpack.Protocol
         Task<PackageVersionGetResponse> ResolvePackageVersionAsync(PlcLibrary library, string preferredTarget = null, string preferredConfiguration = null, string preferredBranch = null, CancellationToken cancellationToken = default);
         Task DownloadPackageVersionAsync(PackageVersionGetResponse packageVersion, ChecksumMode checksumMode, string downloadPath = null, CancellationToken cancellationToken = default);
         Task<PackageVersionGetResponse> GetPackageVersionAsync(PlcLibrary library, string branch, string configuration, string target, CancellationToken cancellationToken = default);
-        Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, CancellationToken cancellationToken = default);
+        /// <param name="branch">When set, <see cref="PackageGetResponse.Targets"/> and <see cref="PackageGetResponse.Configurations"/>
+        /// list only what is published on this branch. <see cref="PackageGetResponse.Branches"/> always lists every branch.
+        /// A server that does not know the filter returns the lists of the whole package.</param>
+        Task<PackageGetResponse> GetPackageAsync(string distributorName, string packageName, string branch = null, CancellationToken cancellationToken = default);
         Task<PackageGetResponse> PutPackageAsync(PackagePatchRequest package, CancellationToken cancellationToken = default);
         Task<PackageVersionGetResponse> PostPackageVersionAsync(PackageVersionPostRequest packageVersion, CancellationToken cancellationToken = default);
         Task<PackageVersionGetResponse> PutPackageVersionAsync(PackageVersionPatchRequest package, CancellationToken cancellationToken = default);

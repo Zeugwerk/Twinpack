@@ -39,6 +39,8 @@ namespace Twinpack.Dialogs
         private ConfigPlcProject _plcConfig;
 
         private List<PlcVersion> _packageVersions = new List<PlcVersion>();
+        private List<string> _targets = new List<string>();
+        private List<string> _configurations = new List<string>();
         private PackageItem _selectedItem = new PackageItem();
 
         private int _currentPackageVersionsPage = 1;
@@ -224,6 +226,28 @@ namespace Twinpack.Dialogs
             {
                 _packageVersions = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Versions)));
+            }
+        }
+
+        /// <summary>Targets published on the selected branch.</summary>
+        public List<string> Targets
+        {
+            get { return _targets; }
+            set
+            {
+                _targets = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Targets)));
+            }
+        }
+
+        /// <summary>Configurations published on the selected branch.</summary>
+        public List<string> Configurations
+        {
+            get { return _configurations; }
+            set
+            {
+                _configurations = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Configurations)));
             }
         }
 
@@ -1303,8 +1327,9 @@ namespace Twinpack.Dialogs
                 {
                     ConfigurationsView.SelectedIndex = -1;
                     BranchesView.SelectedIndex = string.IsNullOrEmpty(_selectedItem.Used?.Branch) ? 0 : _selectedItem.Package?.Branches?.FindIndex(x => x == _selectedItem.Used?.Branch) ?? -1;
-                    TargetsView.SelectedIndex = string.IsNullOrEmpty(_selectedItem.Used?.Target) ? 0 : _selectedItem.Package?.Targets?.FindIndex(x => x == _selectedItem.Used?.Target) ?? -1;
-                    ConfigurationsView.SelectedIndex = string.IsNullOrEmpty(_selectedItem.Used?.Configuration) ? 0 : _selectedItem.Package?.Configurations?.FindIndex(x => x == _selectedItem.Used?.Configuration) ?? -1;
+                    await LoadBranchFiltersAsync(token);
+                    TargetsView.SelectedIndex = string.IsNullOrEmpty(_selectedItem.Used?.Target) ? 0 : Targets.FindIndex(x => x == _selectedItem.Used?.Target);
+                    ConfigurationsView.SelectedIndex = string.IsNullOrEmpty(_selectedItem.Used?.Configuration) ? 0 : Configurations.FindIndex(x => x == _selectedItem.Used?.Configuration);
 
                     if (_selectedItem.Package?.Name != null &&
                         BranchesView.SelectedIndex >= 0 && TargetsView.SelectedIndex >= 0 && ConfigurationsView.SelectedIndex >= 0)
@@ -1354,8 +1379,9 @@ namespace Twinpack.Dialogs
             if (sender == TargetsView)
                 _userPickedTarget = true;
 
-            if (_selectedItem.Package?.Name == null ||
-                BranchesView.SelectedIndex < 0 || TargetsView.SelectedIndex < 0 || ConfigurationsView.SelectedIndex < 0)
+            // A new branch refills the target and configuration lists below, so their old selection does not count yet.
+            if (_selectedItem.Package?.Name == null || BranchesView.SelectedIndex < 0 ||
+                (sender != BranchesView && (TargetsView.SelectedIndex < 0 || ConfigurationsView.SelectedIndex < 0)))
                 return;
 
             int index = -1;
@@ -1365,6 +1391,9 @@ namespace Twinpack.Dialogs
 
                 await Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);
                 IsPackageVersionLoading = true;
+
+                if (sender == BranchesView)
+                    await SelectBranchFiltersAsync(token);
 
                 await LoadFirstPackageVersionsPageAsync(token);
 
@@ -1396,6 +1425,63 @@ namespace Twinpack.Dialogs
             });
         }
 
+        /// <summary>
+        /// Fills <see cref="Targets"/> and <see cref="Configurations"/> with what is published on the selected branch.
+        /// Replacing a list clears its selection, so callers detach the SelectionChanged handlers of
+        /// <see cref="TargetsView"/> and <see cref="ConfigurationsView"/> first.
+        /// </summary>
+        private async Task LoadBranchFiltersAsync(CancellationToken cancellationToken)
+        {
+            var package = _selectedItem.Package;
+            var branch = BranchesView.SelectedItem as string;
+
+            PackageGetResponse branchPackage = null;
+            if (package?.Name != null && !string.IsNullOrEmpty(branch) && _selectedItem.PackageServer != null)
+            {
+                try
+                {
+                    branchPackage = await _selectedItem.PackageServer.GetPackageAsync(package.DistributorName, package.Name, branch, cancellationToken);
+                }
+                catch (Exception ex) when (!CancelableTask.IsCancellation(ex) && !cancellationToken.IsCancellationRequested)
+                {
+                    _logger.Trace(ex);
+                }
+            }
+
+            // A server without the branch filter answers with the lists of the whole package, which is what
+            // the catalog showed before. A failed request falls back to those lists as well.
+            Targets = branchPackage?.Targets?.Any() == true ? branchPackage.Targets : new List<string>(package?.Targets ?? new List<string>());
+            Configurations = branchPackage?.Configurations?.Any() == true ? branchPackage.Configurations : new List<string>(package?.Configurations ?? new List<string>());
+        }
+
+        /// <summary>
+        /// Refills the target and configuration lists for a new branch. The selected target and configuration
+        /// stay if the branch has them, otherwise the first one is selected.
+        /// </summary>
+        private async Task SelectBranchFiltersAsync(CancellationToken cancellationToken)
+        {
+            var target = TargetsView.SelectedItem as string;
+            var configuration = ConfigurationsView.SelectedItem as string;
+
+            TargetsView.SelectionChanged -= PackageFilter_SelectionChanged;
+            ConfigurationsView.SelectionChanged -= PackageFilter_SelectionChanged;
+            try
+            {
+                await LoadBranchFiltersAsync(cancellationToken);
+                TargetsView.SelectedIndex = Math.Max(0, Targets.IndexOf(target));
+                ConfigurationsView.SelectedIndex = Math.Max(0, Configurations.IndexOf(configuration));
+            }
+            finally
+            {
+                TargetsView.SelectionChanged += PackageFilter_SelectionChanged;
+                ConfigurationsView.SelectionChanged += PackageFilter_SelectionChanged;
+            }
+
+            // The reference is pinned to a target this branch does not have. Store the target that is shown instead.
+            if (!TwinCatTargets.IsUnpinned(_selectedItem.Config?.Target) && !Targets.Contains(_selectedItem.Config.Target))
+                _userPickedTarget = true;
+        }
+
         private async Task PackageVersionSelectAsync(PlcVersion plcVersion)
         {
             await _cancelableTask.RunAsync(async token =>
@@ -1416,7 +1502,8 @@ namespace Twinpack.Dialogs
                     await _twinpack.FetchPackageAsync(_selectedItem, cancellationToken: token);
                 }
 
-                if (plcVersion.IsWildcard && _selectedItem.PackageVersion != null)
+                // A branch/target/configuration without versions selects nothing.
+                if (plcVersion?.IsWildcard == true && _selectedItem.PackageVersion != null)
                     _selectedItem.Config.Version = null;
 
                 IsNewReference = !IsPackageReferenced(_selectedItem);
