@@ -440,6 +440,8 @@ namespace TwinpackTests
                 Assert.IsNotNull(entry, "the icon file has to sit at the path the nuspec names");
             }
 
+#if !TWINPACK_HEADLESS
+            // Package icons are shown only in the Visual Studio extension; Twinpack.Net does not read them.
             var server = new NugetServer("Local NuGet", feed);
             await server.LoginAsync();
 
@@ -447,6 +449,9 @@ namespace TwinpackTests
 
             var package = catalog.Item1.Single();
             CollectionAssert.AreEqual(png, package.IconBytes);
+#else
+            await Task.CompletedTask;
+#endif
         }
     }
 }

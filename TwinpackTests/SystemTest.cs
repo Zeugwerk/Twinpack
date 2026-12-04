@@ -9,7 +9,6 @@ using Twinpack.Protocol.Api;
 
 namespace TwinpackTests
 {
-    using Microsoft.VisualStudio.PlatformUI;
     using Microsoft.VisualStudio.TestTools.UnitTesting;
     using System;
     using System.Collections.Generic;
@@ -24,6 +23,7 @@ namespace TwinpackTests
     using Twinpack.Protocol.Api;
 
 
+#if !TWINPACK_HEADLESS
     [TestClass]
     public class SystemTestHeaded : SystemTest
     {
@@ -36,6 +36,15 @@ namespace TwinpackTests
             _automationInterface = _visualStudio.Open(_config);
         }
     }
+#else
+    // Twinpack.Net (TwinpackTests.Net) has no Visual Studio. Only the headless system tests run there, and they
+    // never open one, so this stands in for it.
+    public class VisualStudio
+    {
+        public void Close() { }
+        public void Open(Config config) { }
+    }
+#endif
 
     [TestClass]
     public class SystemTestHeadless : SystemTest
