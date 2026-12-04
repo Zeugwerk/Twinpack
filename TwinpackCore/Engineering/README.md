@@ -5,12 +5,12 @@ Public contracts that Zeugwerk's engineering tools (Twinpack, DevTools/zkmake, C
 - `Twinpack.Engineering.Plc`: `PlcProjectKind`, the PLC engine a project is written for.
 - `Twinpack.Engineering.Processes`: running external programs (`IProcessRunner`, `ProcessRunner`, `CommandLine`).
 - `Twinpack.Engineering.Packages`: `IPackageInstaller`, installing libraries for a headless automation interface.
-- `Twinpack.Engineering.Hosting`: the host port. `IEngineeringHost` is how an engine reads and changes what an IDE
+- `Twinpack.Engineering.Hosting`: the host port for TwinCAT. `ITwinCatHost` is how an engine reads and changes what an IDE
   owns (tree items, POU text, library references, project variants, save) without referencing the IDE; host adapters
   implement it for TcXaeShell (Automation Interface) or headless (files on disk). Tree items are addressed by
   `TreePath`, which leaves out the localized nested PLC project node. Text writes are compare-and-swap on
   `TextHash` and do not write into an object that is open in an editor unless the caller allows it.
-  `HostCapabilities` says what a host can do. Adding an operation to `IEngineeringHost` is a breaking change.
+  `HostCapabilities` says what a host can do. Adding an operation to `ITwinCatHost` is a breaking change.
 
 Rules:
 

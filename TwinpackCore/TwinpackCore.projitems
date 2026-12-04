@@ -24,7 +24,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\HostException.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\HostInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\HostProgress.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\IEngineeringHost.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\ITwinCatHost.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\PlcReference.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\TextHash.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Engineering\Hosting\TextSnapshot.cs" />

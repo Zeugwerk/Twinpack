@@ -7,10 +7,13 @@ using System.Threading.Tasks;
 namespace Twinpack.Engineering.Hosting
 {
     /// <summary>
-    /// The host port: how an engine reads and changes what an IDE owns (the PLC project model, the System
-    /// Manager tree, documents), without referencing the IDE. The engine decides, the host applies. Host
-    /// adapters implement it, for example for TcXaeShell through the Automation Interface, or headless over
-    /// files on disk.
+    /// The host port for TwinCAT solutions: how an engine reads and changes what a TwinCAT IDE owns (the PLC
+    /// project model, the System Manager tree, documents), without referencing the IDE. The engine decides, the
+    /// host applies. Host adapters implement it, for example for TcXaeShell through the Automation Interface, or
+    /// headless over files on disk. It follows TwinCAT's object model (tree items, declaration and
+    /// implementation, library manager), so it is not meant for other vendors' PLC tools. Its PLC operations
+    /// cover TwinCAT 3 PLC projects (<see cref="Twinpack.Engineering.Plc.PlcProjectKind.Classic"/>); its System
+    /// Manager operations cover TwinCAT configurations in general.
     /// </summary>
     /// <remarks>
     /// <para><b>Capabilities.</b> A host says what it can do in <see cref="Capabilities"/>. An operation it
@@ -36,7 +39,7 @@ namespace Twinpack.Engineering.Hosting
     /// <para><b>Paths.</b> Tree items are addressed by <see cref="TreePath"/>, which never contains the
     /// localized nested PLC project node.</para>
     /// </remarks>
-    public interface IEngineeringHost
+    public interface ITwinCatHost
     {
         /// <summary>Describes the host.</summary>
         HostInfo Info { get; }

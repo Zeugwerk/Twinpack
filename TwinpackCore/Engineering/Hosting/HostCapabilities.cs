@@ -18,24 +18,24 @@ namespace Twinpack.Engineering.Hosting
         /// <summary>Nothing.</summary>
         None = 0,
 
-        /// <summary><see cref="IEngineeringHost.GetContextAsync"/>.</summary>
+        /// <summary><see cref="ITwinCatHost.GetContextAsync"/>.</summary>
         Context = 1L << 0,
 
         /// <summary>
-        /// <see cref="IEngineeringHost.LookupAsync"/>, <see cref="IEngineeringHost.GetChildrenAsync"/> and
-        /// <see cref="IEngineeringHost.ProduceXmlAsync"/>.
+        /// <see cref="ITwinCatHost.LookupAsync"/>, <see cref="ITwinCatHost.GetChildrenAsync"/> and
+        /// <see cref="ITwinCatHost.ProduceXmlAsync"/>.
         /// </summary>
         TreeRead = 1L << 1,
 
         /// <summary>
-        /// Creating, deleting and renaming tree items, and <see cref="IEngineeringHost.ConsumeXmlAsync"/>.
+        /// Creating, deleting and renaming tree items, and <see cref="ITwinCatHost.ConsumeXmlAsync"/>.
         /// </summary>
         TreeWrite = 1L << 2,
 
-        /// <summary><see cref="IEngineeringHost.GetTextAsync"/>.</summary>
+        /// <summary><see cref="ITwinCatHost.GetTextAsync"/>.</summary>
         TextRead = 1L << 3,
 
-        /// <summary><see cref="IEngineeringHost.SetTextAsync"/>.</summary>
+        /// <summary><see cref="ITwinCatHost.SetTextAsync"/>.</summary>
         TextWrite = 1L << 4,
 
         /// <summary>
@@ -44,25 +44,25 @@ namespace Twinpack.Engineering.Hosting
         /// </summary>
         OpenEditorDetection = 1L << 5,
 
-        /// <summary><see cref="IEngineeringHost.GetReferencesAsync"/>.</summary>
+        /// <summary><see cref="ITwinCatHost.GetReferencesAsync"/>.</summary>
         ReferencesRead = 1L << 6,
 
         /// <summary>Adding, removing and changing library references.</summary>
         ReferencesWrite = 1L << 7,
 
         /// <summary>
-        /// <see cref="IEngineeringHost.GetProjectVariantAsync"/> and
-        /// <see cref="IEngineeringHost.SetProjectVariantAsync"/>.
+        /// <see cref="ITwinCatHost.GetProjectVariantAsync"/> and
+        /// <see cref="ITwinCatHost.SetProjectVariantAsync"/>.
         /// </summary>
         ProjectVariants = 1L << 8,
 
-        /// <summary><see cref="IEngineeringHost.SetDisabledAsync"/>.</summary>
+        /// <summary><see cref="ITwinCatHost.SetDisabledAsync"/>.</summary>
         EnableDisable = 1L << 9,
 
-        /// <summary><see cref="IEngineeringHost.SaveAllAsync"/>.</summary>
+        /// <summary><see cref="ITwinCatHost.SaveAllAsync"/>.</summary>
         SaveAll = 1L << 10,
 
-        /// <summary>The host raises <see cref="IEngineeringHost.Changed"/>.</summary>
+        /// <summary>The host raises <see cref="ITwinCatHost.Changed"/>.</summary>
         Events = 1L << 11,
 
         /// <summary>Reading and writing graphical languages (FBD, LD, CFC, SFC). No host supports it yet.</summary>

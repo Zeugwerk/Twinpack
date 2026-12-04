@@ -45,7 +45,7 @@ namespace Twinpack.Engineering.Hosting
 
         /// <summary>
         /// The hash of <see cref="Text"/> (<see cref="TextHash.Compute"/>). Pass it to
-        /// <see cref="IEngineeringHost.SetTextAsync"/> as the expected hash.
+        /// <see cref="ITwinCatHost.SetTextAsync"/> as the expected hash.
         /// </summary>
         public string Hash { get; }
 

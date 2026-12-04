@@ -50,7 +50,7 @@ namespace Twinpack.Engineering.Hosting
         EditorOpenUnsaved = 3,
     }
 
-    /// <summary>The result of <see cref="IEngineeringHost.SetTextAsync"/>.</summary>
+    /// <summary>The result of <see cref="ITwinCatHost.SetTextAsync"/>.</summary>
     public sealed class TextWriteResult
     {
         /// <summary>A result with <paramref name="status"/> and the hash of the text the host now holds.</summary>

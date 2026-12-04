@@ -3,7 +3,7 @@ using System;
 
 namespace Twinpack.Engineering.Hosting
 {
-    /// <summary>A tree item, as returned by <see cref="IEngineeringHost.LookupAsync"/>.</summary>
+    /// <summary>A tree item, as returned by <see cref="ITwinCatHost.LookupAsync"/>.</summary>
     public sealed class TreeItem
     {
         /// <summary>A tree item.</summary>
@@ -34,7 +34,7 @@ namespace Twinpack.Engineering.Hosting
 
         /// <summary>
         /// Whether the item has an implementation (<see cref="TextPart.Implementation"/>). Also true for a
-        /// graphical implementation, which <see cref="IEngineeringHost.GetTextAsync"/> cannot read.
+        /// graphical implementation, which <see cref="ITwinCatHost.GetTextAsync"/> cannot read.
         /// </summary>
         public bool HasImplementation { get; }
     }

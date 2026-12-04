@@ -304,7 +304,7 @@ namespace TwinpackTests
         {
             var types = new[]
             {
-                typeof(IEngineeringHost), typeof(TreePath), typeof(TreeItem), typeof(HostContext), typeof(HostInfo), typeof(HostKind),
+                typeof(ITwinCatHost), typeof(TreePath), typeof(TreeItem), typeof(HostContext), typeof(HostInfo), typeof(HostKind),
                 typeof(HostCapabilities), typeof(TextPart), typeof(EditorState), typeof(TextSnapshot), typeof(TextHash),
                 typeof(TextWriteOptions), typeof(OpenEditorPolicy), typeof(TextWriteStatus), typeof(TextWriteResult),
                 typeof(PlcReference), typeof(ReferenceOptions), typeof(HostEvent), typeof(HostEventKind), typeof(HostProgress),
@@ -314,7 +314,7 @@ namespace TwinpackTests
             foreach (var type in types)
                 Assert.IsTrue(type.IsPublic, type.FullName);
 
-            var hosting = typeof(IEngineeringHost).Assembly.GetExportedTypes().Where(t => t.Namespace == "Twinpack.Engineering.Hosting");
+            var hosting = typeof(ITwinCatHost).Assembly.GetExportedTypes().Where(t => t.Namespace == "Twinpack.Engineering.Hosting");
             CollectionAssert.AreEquivalent(types.Select(t => t.FullName).ToList(), hosting.Select(t => t.FullName).ToList());
         }
     }

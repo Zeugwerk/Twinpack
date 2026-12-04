@@ -33,7 +33,7 @@ namespace Twinpack.Engineering.Hosting
         FileSaved = 7,
     }
 
-    /// <summary>A change in the host, raised by <see cref="IEngineeringHost.Changed"/>.</summary>
+    /// <summary>A change in the host, raised by <see cref="ITwinCatHost.Changed"/>.</summary>
     public sealed class HostEvent : EventArgs
     {
         /// <summary>An event.</summary>

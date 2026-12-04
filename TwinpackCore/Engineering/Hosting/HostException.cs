@@ -13,7 +13,7 @@ namespace Twinpack.Engineering.Hosting
         NotFound = 1,
 
         /// <summary>
-        /// The host cannot do this: its <see cref="IEngineeringHost.Capabilities"/> lack it, or the object's
+        /// The host cannot do this: its <see cref="ITwinCatHost.Capabilities"/> lack it, or the object's
         /// implementation is not text (a graphical language).
         /// </summary>
         NotSupported = 2,

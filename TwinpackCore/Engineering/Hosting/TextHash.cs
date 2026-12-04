@@ -7,7 +7,7 @@ namespace Twinpack.Engineering.Hosting
 {
     /// <summary>
     /// The hash a host and an engine use to tell whether a text changed between reading and writing it
-    /// (compare-and-swap, see <see cref="IEngineeringHost.SetTextAsync"/>).
+    /// (compare-and-swap, see <see cref="ITwinCatHost.SetTextAsync"/>).
     /// </summary>
     /// <remarks>
     /// SHA-256 over the UTF-8 bytes of the text with every CR LF replaced by LF, written as 64 lowercase

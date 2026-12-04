@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Twinpack.Engineering.Hosting
 {
-    /// <summary>What the user is working on, as returned by <see cref="IEngineeringHost.GetContextAsync"/>.</summary>
+    /// <summary>What the user is working on, as returned by <see cref="ITwinCatHost.GetContextAsync"/>.</summary>
     public sealed class HostContext
     {
         /// <summary>A context.</summary>
