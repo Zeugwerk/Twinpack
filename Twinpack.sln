@@ -25,6 +25,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Twinpack.Net", "Twinpack.Ne
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TwinpackCli.Net", "TwinpackCli.Net\TwinpackCli.Net.csproj", "{A9AF13EF-6D43-459A-B559-5C2856700025}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TwinpackTests.Net", "TwinpackTests.Net\TwinpackTests.Net.csproj", "{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}"
+EndProject
 Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "TwinpackCli", "TwinpackCli\TwinpackCli.shproj", "{E7B2C9D1-4F8A-4E3B-9D2C-1A0B5E6F7A8B}"
 EndProject
 Global
@@ -107,6 +109,14 @@ Global
 		{A9AF13EF-6D43-459A-B559-5C2856700025}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A9AF13EF-6D43-459A-B559-5C2856700025}.Release|x86.ActiveCfg = Release|Any CPU
 		{A9AF13EF-6D43-459A-B559-5C2856700025}.Release|x86.Build.0 = Release|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Debug|x86.Build.0 = Debug|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Release|Any CPU.Build.0 = Release|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Release|x86.ActiveCfg = Release|Any CPU
+		{36D10CD7-2AEC-4B45-9126-B7AD7011DD46}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

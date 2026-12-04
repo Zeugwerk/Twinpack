@@ -96,6 +96,8 @@ If the commit is changing the API or ABI an exclamation point should be appended
 * Make sure to write tests for any new features or bug fixes.
 * Run all tests locally before submitting your pull request to ensure nothing is broken.
 * If adding a new feature, consider writing unit tests or system tests to cover the feature.
+* A failed test fails the build. If a test fails because of a known bug that is not fixed yet, mark it with `[Ignore("why, link to the issue")]` or `Assert.Inconclusive`, so it shows as skipped, and remove the mark with the fix.
+* `TwinpackTests.Net` compiles the tests of `TwinpackTests` against `Twinpack.Net` (net8.0, `TWINPACK_HEADLESS`), the code the command line and other headless tools use. A test, or a part of one, that needs Visual Studio or the TwinCAT Automation Interface goes inside `#if !TWINPACK_HEADLESS`.
 
 
 ## Issue reporting

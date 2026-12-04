@@ -17,6 +17,10 @@
   <Import Project="..\TwinpackCore\TwinpackCore.projitems" Label="Shared" />
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TwinpackTests.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="NuGet.Build.Tasks.Pack" Version="6.14.0">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
