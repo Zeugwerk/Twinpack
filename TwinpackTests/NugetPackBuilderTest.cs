@@ -361,6 +361,59 @@ namespace TwinpackTests
         }
 
         [TestMethod]
+        public void PackApplicationOfOneTwincatProjectIsOnePackageWithEveryTmcAndDependency()
+        {
+            var boot = Path.Combine(_output, "src", "_Boot");
+            Directory.CreateDirectory(Path.Combine(boot, "TwinCAT OS (x64-E)", "Plc"));
+            File.WriteAllText(Path.Combine(boot, "TwinCAT OS (x64-E)", "CurrentConfig.xml"), "<config/>");
+            File.WriteAllText(Path.Combine(boot, "TwinCAT OS (x64-E)", "Plc", "Port_851.app"), "app");
+            File.WriteAllText(Path.Combine(boot, "TwinCAT OS (x64-E)", "Plc", "Port_852.app"), "twin");
+            var machineTmc = Path.Combine(_output, "src", "Plc.tmc");
+            var twinTmc = Path.Combine(_output, "src", "Plc_Twin.tmc");
+            File.WriteAllText(machineTmc, "<tmc/>");
+            File.WriteAllText(twinTmc, "<tmc/>");
+
+            var machine = new ConfigPlcProject
+            {
+                Name = "Plc", Version = "1.2.3.4", DistributorName = "MyCompany",
+                Packages = new List<ConfigPlcPackage>
+                {
+                    new ConfigPlcPackage { Name = "ZCore", Version = "1.6.0.28" },
+                    new ConfigPlcPackage { Name = "ZAux", Version = "1.6.0.28" },
+                }
+            };
+            var twin = new ConfigPlcProject
+            {
+                Name = "Plc_Twin", Version = "9.9.9.9",
+                Packages = new List<ConfigPlcPackage>
+                {
+                    new ConfigPlcPackage { Name = "ZCore", Version = "1.0.0.0" },
+                    new ConfigPlcPackage { Name = "TcUnit", Version = "1.3.0.0" },
+                }
+            };
+
+            var path = NugetPackService.PackApplication(new[] { machine, twin }, boot, new[] { machineTmc, twinTmc }, _output);
+
+            Assert.AreEqual("Plc.1.2.3.4.nupkg", Path.GetFileName(path));
+            Assert.AreEqual(1, Directory.GetFiles(_output, "*.nupkg").Length);
+
+            using (var reader = new PackageArchiveReader(File.OpenRead(path)))
+            {
+                var files = reader.GetFiles().Where(x => !x.StartsWith("_rels") && !x.StartsWith("package/") && !x.Contains(".nuspec") && x != "[Content_Types].xml").ToList();
+
+                CollectionAssert.Contains(files, "_Boot/TwinCAT OS (x64-E)/Plc/Port_851.app");
+                CollectionAssert.Contains(files, "_Boot/TwinCAT OS (x64-E)/Plc/Port_852.app");
+                CollectionAssert.Contains(files, "Plc.tmc");
+                CollectionAssert.Contains(files, "Plc_Twin.tmc");
+
+                var dependencies = reader.NuspecReader.GetDependencyGroups().SelectMany(g => g.Packages)
+                    .ToDictionary(d => d.Id, d => d.VersionRange.ToNormalizedString());
+                CollectionAssert.AreEquivalent(new[] { "ZCore", "ZAux", "TcUnit" }, dependencies.Keys.ToList());
+                Assert.AreEqual("[1.6.0.28, )", dependencies["ZCore"]);
+            }
+        }
+
+        [TestMethod]
         public void ResolveTargetKeepsWhatTheCallerAskedFor()
         {
             Directory.CreateDirectory(Path.Combine(_output, ".Zeugwerk", "libraries", "TC3.1.4024.56"));
