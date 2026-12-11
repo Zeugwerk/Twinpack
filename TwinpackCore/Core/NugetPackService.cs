@@ -221,8 +221,36 @@ namespace Twinpack.Core
         {
             if (plc == null)
                 throw new ArgumentNullException(nameof(plc));
+
+            return PackApplication(
+                new[] { plc },
+                bootDirectory,
+                string.IsNullOrEmpty(tmcFilePath) ? new string[0] : new[] { tmcFilePath },
+                outputDirectory,
+                metadata);
+        }
+
+        /// <summary>
+        /// Packs the applications of one TwinCAT project into one package. They share one boot
+        /// project, and activating it starts all of them, so the TwinCAT project and not the PLC is
+        /// what gets deployed. The package carries the whole <c>_Boot</c> directory, the module
+        /// description (<c>.tmc</c>) of every application, and the packages of all of them as
+        /// dependencies. Its id, version and metadata are those of the first application.
+        /// </summary>
+        public static string PackApplication(
+            IReadOnlyList<ConfigPlcProject> plcs,
+            string bootDirectory,
+            IEnumerable<string> tmcFilePaths,
+            string outputDirectory,
+            PlcPublishMetadata metadata = null)
+        {
+            if (plcs == null || plcs.Count == 0 || plcs.Any(x => x == null))
+                throw new ArgumentException("at least one application, and no null entries", nameof(plcs));
+
+            var plc = plcs[0];
+            var names = string.Join(", ", plcs.Select(x => x.Name));
             if (string.IsNullOrEmpty(bootDirectory) || !Directory.Exists(bootDirectory))
-                throw new DirectoryNotFoundException($"Could not find boot project '{bootDirectory}' for application {plc.Name}");
+                throw new DirectoryNotFoundException($"Could not find boot project '{bootDirectory}' for application {names}");
 
             metadata = metadata ?? ConfigPlcProjectFactory.DerivePublishMetadataFromPlcProj(plc);
 
@@ -239,10 +267,15 @@ namespace Twinpack.Core
             }
 
             if (files.Count == 0)
-                throw new FileNotFoundException($"Boot project '{bootRoot}' for application {plc.Name} is empty");
+                throw new FileNotFoundException($"Boot project '{bootRoot}' for application {names} is empty");
 
-            if (!string.IsNullOrEmpty(tmcFilePath) && File.Exists(tmcFilePath))
-                files.Add(new NugetPackFile { Source = tmcFilePath, Target = null });
+            // Every application's module description goes to the package root; one file name only once.
+            var tmcNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var tmcFilePath in tmcFilePaths ?? Enumerable.Empty<string>())
+            {
+                if (!string.IsNullOrEmpty(tmcFilePath) && File.Exists(tmcFilePath) && tmcNames.Add(Path.GetFileName(tmcFilePath)))
+                    files.Add(new NugetPackFile { Source = tmcFilePath, Target = null });
+            }
 
             return NugetPackBuilder.Pack(new NugetPackRequest
             {
@@ -257,7 +290,7 @@ namespace Twinpack.Core
                 LicenseFile = metadata.LicenseFile,
                 IconFile = metadata.IconFile,
                 Tags = new[] { ApplicationTag },
-                Dependencies = Dependencies(plc),
+                Dependencies = Dependencies(plcs),
                 Files = files,
                 OutputDirectory = outputDirectory
             });
@@ -267,6 +300,20 @@ namespace Twinpack.Core
         {
             return (plc.Packages ?? Enumerable.Empty<ConfigPlcPackage>())
                 .Where(x => !string.IsNullOrEmpty(x?.Name))
+                .Select(x => new NugetPackDependency { Id = x.Name, Version = x.Version })
+                .ToList();
+        }
+
+        /// <summary>
+        /// The packages of all applications, each once. A package that two applications name in
+        /// different versions keeps the version of the first application that names it.
+        /// </summary>
+        static IEnumerable<NugetPackDependency> Dependencies(IEnumerable<ConfigPlcProject> plcs)
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            return plcs
+                .SelectMany(plc => plc.Packages ?? Enumerable.Empty<ConfigPlcPackage>())
+                .Where(x => !string.IsNullOrEmpty(x?.Name) && seen.Add(x.Name))
                 .Select(x => new NugetPackDependency { Id = x.Name, Version = x.Version })
                 .ToList();
         }
