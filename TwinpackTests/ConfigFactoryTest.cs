@@ -195,6 +195,54 @@ namespace TwinpackTests
             }
         }
 
+        [TestMethod]
+        public void Load_ProjectBuilds_RoundTrip_WithEitherFieldLeftOut()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "twinpack-builds-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(dir, ".Zeugwerk"));
+            File.WriteAllText(Path.Combine(dir, ".Zeugwerk", "config.json"), @"{
+                ""fileversion"": 1,
+                ""projects"": [
+                    { ""name"": ""MachineProject"", ""builds"": [
+                        { ""variant"": ""Production"" },
+                        { ""variant"": ""Simulation"", ""platform"": ""TwinCAT RT (x64)"" }
+                    ], ""plcs"": [] },
+                    { ""name"": ""PanelProject"", ""builds"": [ { ""platform"": ""TwinCAT RT (x64)"" } ], ""plcs"": [] },
+                    { ""name"": ""LibraryProject"", ""plcs"": [] }
+                ]
+            }");
+
+            try
+            {
+                var config = ConfigFactory.Load(dir);
+                var machine = config.Projects.Single(x => x.Name == "MachineProject").Builds;
+                Assert.AreEqual(2, machine.Count);
+                Assert.AreEqual("Production", machine[0].Variant);
+                Assert.IsNull(machine[0].Platform);
+                Assert.AreEqual("Simulation", machine[1].Variant);
+                Assert.AreEqual("TwinCAT RT (x64)", machine[1].Platform);
+                var panel = config.Projects.Single(x => x.Name == "PanelProject").Builds.Single();
+                Assert.IsNull(panel.Variant);
+                Assert.AreEqual("TwinCAT RT (x64)", panel.Platform);
+                Assert.IsNull(config.Projects.Single(x => x.Name == "LibraryProject").Builds);
+
+                ConfigFactory.Save(config);
+                var saved = File.ReadAllText(config.FilePath);
+                Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(saved, "\"builds\"").Count, saved);
+                Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(saved, "\"variant\"").Count, saved);
+                Assert.AreEqual(2, System.Text.RegularExpressions.Regex.Matches(saved, "\"platform\"").Count, saved);
+                Assert.AreEqual(0, System.Text.RegularExpressions.Regex.Matches(saved, "\"variants\"").Count, saved);
+
+                var reloaded = ConfigFactory.Load(dir).Projects.Single(x => x.Name == "MachineProject").Builds;
+                CollectionAssert.AreEqual(new[] { "Production", "Simulation" }, reloaded.Select(x => x.Variant).ToList());
+                CollectionAssert.AreEqual(new[] { null, "TwinCAT RT (x64)" }, reloaded.Select(x => x.Platform).ToList());
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
         [DataRow(true)]
         [DataRow(false)]
         [DataTestMethod]

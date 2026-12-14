@@ -84,9 +84,18 @@ namespace Twinpack.Configuration
         public string FilePath { get; set; }
 
         /// <summary>
-        /// The project variants of this TwinCAT project (.tsproj) that a build writes boot projects for,
-        /// in order; the first is the main one. Null: the variant saved in the .tsproj. A monorepo keeps
-        /// them per application this way, since every application has project variants of its own.
+        /// The boot projects a build writes for this TwinCAT project, in order; the first is the main one.
+        /// Each entry names a project variant, a target platform or both. Null: one boot project, of the
+        /// variant saved in the .tsproj and the build's platform. A monorepo keeps them per application
+        /// this way, since every application has project variants and target hardware of its own.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("builds")]
+        public List<ConfigProjectBuild> Builds { get; set; }
+
+        /// <summary>
+        /// Project variants as Twinpack 1.9.43 wrote them, replaced by <see cref="Builds"/>. Still read, so
+        /// that a build can say so instead of silently building the saved variant.
         /// </summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         [JsonPropertyName("variants")]
@@ -96,6 +105,23 @@ namespace Twinpack.Configuration
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         [JsonPropertyName("server-instance")]
         public string ServerInstance { get; set; }
+    }
+
+    /// <summary>
+    /// One boot project of a TwinCAT project: the project variant it is built in and the target platform it
+    /// is built for. Either may be left out: no variant is the variant saved in the .tsproj (or none, for a
+    /// project without variants), no platform is the platform the build is started with.
+    /// </summary>
+    public class ConfigProjectBuild
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("variant")]
+        public string Variant { get; set; }
+
+        /// <summary>Target platform as TwinCAT names it, e.g. "TwinCAT OS (x64-E)" or "TwinCAT RT (x64)".</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("platform")]
+        public string Platform { get; set; }
     }
 
     [JsonConverter(typeof(ConfigPlcPackageConverter))]
