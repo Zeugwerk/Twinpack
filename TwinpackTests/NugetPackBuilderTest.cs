@@ -414,6 +414,26 @@ namespace TwinpackTests
         }
 
         [TestMethod]
+        public void PackApplicationTakesThePackageIdOfAProjectVariant()
+        {
+            var boot = Path.Combine(_output, "src", "_Boot", "Twin", "TwinCAT OS (x64-E)");
+            Directory.CreateDirectory(Path.Combine(boot, "Plc"));
+            File.WriteAllText(Path.Combine(boot, "CurrentConfig.xml"), "<config/>");
+            File.WriteAllText(Path.Combine(boot, "Plc", "Port_852.app"), "twin");
+
+            var plc = new ConfigPlcProject { Name = "Plc", Version = "1.2.3.4", DistributorName = "MyCompany" };
+
+            var path = NugetPackService.PackApplication(new[] { plc }, boot, new string[0], _output, packageId: "Plc.Twin");
+
+            Assert.AreEqual("Plc.Twin.1.2.3.4.nupkg", Path.GetFileName(path));
+            using (var reader = new PackageArchiveReader(File.OpenRead(path)))
+            {
+                Assert.AreEqual("Plc.Twin", reader.NuspecReader.GetId());
+                CollectionAssert.Contains(reader.GetFiles().ToList(), "_Boot/Plc/Port_852.app");
+            }
+        }
+
+        [TestMethod]
         public void ResolveTargetKeepsWhatTheCallerAskedFor()
         {
             Directory.CreateDirectory(Path.Combine(_output, ".Zeugwerk", "libraries", "TC3.1.4024.56"));
