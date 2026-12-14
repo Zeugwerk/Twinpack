@@ -163,6 +163,38 @@ namespace TwinpackTests
             }
         }
 
+        [TestMethod]
+        public void Load_ProjectVariants_RoundTrip_AndAreLeftOutWhenNotSet()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "twinpack-variants-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(dir, ".Zeugwerk"));
+            File.WriteAllText(Path.Combine(dir, ".Zeugwerk", "config.json"), @"{
+                ""fileversion"": 1,
+                ""projects"": [
+                    { ""name"": ""MessagingDemo"", ""variants"": [ ""Machine"", ""Twin"", ""LocalSimulation"" ], ""plcs"": [] },
+                    { ""name"": ""D_Core"", ""plcs"": [] }
+                ]
+            }");
+
+            try
+            {
+                var config = ConfigFactory.Load(dir);
+                CollectionAssert.AreEqual(new[] { "Machine", "Twin", "LocalSimulation" }, config.Projects.Single(x => x.Name == "MessagingDemo").Variants);
+                Assert.IsNull(config.Projects.Single(x => x.Name == "D_Core").Variants);
+
+                ConfigFactory.Save(config);
+                var saved = File.ReadAllText(config.FilePath);
+                Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(saved, "\"variants\"").Count, saved);
+
+                CollectionAssert.AreEqual(new[] { "Machine", "Twin", "LocalSimulation" },
+                    ConfigFactory.Load(dir).Projects.Single(x => x.Name == "MessagingDemo").Variants);
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
         [DataRow(true)]
         [DataRow(false)]
         [DataTestMethod]
