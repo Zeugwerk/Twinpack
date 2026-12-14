@@ -83,6 +83,15 @@ namespace Twinpack.Configuration
         [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
         public string FilePath { get; set; }
 
+        /// <summary>
+        /// The project variants of this TwinCAT project (.tsproj) that a build writes boot projects for,
+        /// in order; the first is the main one. Null: the variant saved in the .tsproj. A monorepo keeps
+        /// them per application this way, since every application has project variants of its own.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("variants")]
+        public List<string> Variants { get; set; }
+
         /// <summary>TF2000 runtime service instance folder name under ProgramData\...\service\.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         [JsonPropertyName("server-instance")]
