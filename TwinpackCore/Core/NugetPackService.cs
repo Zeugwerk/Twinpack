@@ -236,13 +236,19 @@ namespace Twinpack.Core
         /// what gets deployed. The package carries the whole <c>_Boot</c> directory, the module
         /// description (<c>.tmc</c>) of every application, and the packages of all of them as
         /// dependencies. Its id, version and metadata are those of the first application.
+        /// <para>
+        /// <paramref name="packageId"/> replaces the id, for a TwinCAT project that is delivered in
+        /// several project variants: each variant has its own boot project, so each needs a package
+        /// of its own, e.g. <c>Plc</c> and <c>Plc.Twin</c>.
+        /// </para>
         /// </summary>
         public static string PackApplication(
             IReadOnlyList<ConfigPlcProject> plcs,
             string bootDirectory,
             IEnumerable<string> tmcFilePaths,
             string outputDirectory,
-            PlcPublishMetadata metadata = null)
+            PlcPublishMetadata metadata = null,
+            string packageId = null)
         {
             if (plcs == null || plcs.Count == 0 || plcs.Any(x => x == null))
                 throw new ArgumentException("at least one application, and no null entries", nameof(plcs));
@@ -279,7 +285,7 @@ namespace Twinpack.Core
 
             return NugetPackBuilder.Pack(new NugetPackRequest
             {
-                Id = plc.Name,
+                Id = string.IsNullOrWhiteSpace(packageId) ? plc.Name : packageId.Trim(),
                 Version = plc.Version,
                 Title = FirstNonEmpty(metadata.DisplayName, plc.Title, plc.Name),
                 Authors = FirstNonEmpty(plc.DistributorName, metadata.Authors),
