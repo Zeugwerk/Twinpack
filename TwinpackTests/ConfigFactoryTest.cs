@@ -171,23 +171,23 @@ namespace TwinpackTests
             File.WriteAllText(Path.Combine(dir, ".Zeugwerk", "config.json"), @"{
                 ""fileversion"": 1,
                 ""projects"": [
-                    { ""name"": ""MessagingDemo"", ""variants"": [ ""Machine"", ""Twin"", ""LocalSimulation"" ], ""plcs"": [] },
-                    { ""name"": ""D_Core"", ""plcs"": [] }
+                    { ""name"": ""MachineProject"", ""variants"": [ ""Production"", ""Simulation"", ""Commissioning"" ], ""plcs"": [] },
+                    { ""name"": ""LibraryProject"", ""plcs"": [] }
                 ]
             }");
 
             try
             {
                 var config = ConfigFactory.Load(dir);
-                CollectionAssert.AreEqual(new[] { "Machine", "Twin", "LocalSimulation" }, config.Projects.Single(x => x.Name == "MessagingDemo").Variants);
-                Assert.IsNull(config.Projects.Single(x => x.Name == "D_Core").Variants);
+                CollectionAssert.AreEqual(new[] { "Production", "Simulation", "Commissioning" }, config.Projects.Single(x => x.Name == "MachineProject").Variants);
+                Assert.IsNull(config.Projects.Single(x => x.Name == "LibraryProject").Variants);
 
                 ConfigFactory.Save(config);
                 var saved = File.ReadAllText(config.FilePath);
                 Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(saved, "\"variants\"").Count, saved);
 
-                CollectionAssert.AreEqual(new[] { "Machine", "Twin", "LocalSimulation" },
-                    ConfigFactory.Load(dir).Projects.Single(x => x.Name == "MessagingDemo").Variants);
+                CollectionAssert.AreEqual(new[] { "Production", "Simulation", "Commissioning" },
+                    ConfigFactory.Load(dir).Projects.Single(x => x.Name == "MachineProject").Variants);
             }
             finally
             {
